@@ -1,0 +1,37 @@
+# syntax=docker/sandbox-kit:3
+# Google's Antigravity CLI (`agy`) as an sbx workload, so it can run inside a
+# Docker sandbox the way the built-in claude and codex agents do.
+schemaVersion: "3"
+displayName: Antigravity CLI
+description: >-
+  Google's Antigravity CLI (agy) on the shell-docker template, installed from
+  Google's release manifest with its SHA-512 checked, launched with
+  --dangerously-skip-permissions because the sandbox is the safety boundary.
+sourceUrl: https://antigravity.google/
+version: "0.1.0"
+
+kind: workload
+
+provides: ["antigravity"]
+
+dockerfile: ./antigravity.dockerfile
+
+capabilities:
+  - type: com.docker.sandbox/sbx@1
+
+  # Hosts agy needs: Google sign-in, Google APIs, and the auto-updater.
+  # The template's apt mirrors ride along. A global `sbx policy` that allows
+  # more (or everything) still applies on top of this.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - antigravity.google:443
+          - "*.antigravity.google:443"
+          - antigravity-cli-auto-updater-974169037036.us-central1.run.app:443
+          - accounts.google.com:443
+          - oauth2.googleapis.com:443
+          - www.googleapis.com:443
+          - "*.googleapis.com:443"
+          - deb.debian.org
+          - dhi.io
